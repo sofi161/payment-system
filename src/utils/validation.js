@@ -3,10 +3,11 @@ import {
   detectCardType,
   getCardNumberLength,
   getCvvLength,
-} from "./cardUtils";
+  isValidLuhn,
+} from "./cardUtils.js";
 
 export const validateName = (name) => {
-  const value = name.trim();
+  const value = String(name ?? "").trim();
 
   if (!value) return "Cardholder name is required.";
 
@@ -22,10 +23,16 @@ export const validateName = (name) => {
 };
 
 export const validateCardNumber = (number) => {
-  const digits = number.replace(/\D/g, "");
-  const cardType = detectCardType(digits);
+  const raw = String(number ?? "").trim();
+  const digits = raw.replace(/\D/g, "");
 
   if (!digits) return "Card number is required.";
+
+  if (/[^\d\s-]/.test(raw)) {
+    return "Card number must contain only digits.";
+  }
+
+  const cardType = detectCardType(digits);
 
   if (!cardType) {
     return "Only Visa, Mastercard and Amex are supported.";
@@ -37,17 +44,23 @@ export const validateCardNumber = (number) => {
     return `${cardType} card number must contain ${requiredLength} digits.`;
   }
 
+  if (!isValidLuhn(digits)) {
+    return "Invalid card number.";
+  }
+
   return "";
 };
 
 export const validateExpiry = (expiry) => {
-  if (!expiry) return "Expiry date is required.";
+  const value = String(expiry ?? "").trim();
 
-  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+  if (!value) return "Expiry date is required.";
+
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(value)) {
     return "Enter a valid date in MM/YY format.";
   }
 
-  const [month, year] = expiry.split("/").map(Number);
+  const [month, year] = value.split("/").map(Number);
 
   const now = new Date();
   const currentMonth = now.getMonth() + 1;
@@ -64,7 +77,9 @@ export const validateExpiry = (expiry) => {
 };
 
 export const validateCvv = (cvv, cardType) => {
-  if (!cvv) return "CVV is required.";
+  const value = String(cvv ?? "").trim();
+
+  if (!value) return "CVV is required.";
 
   if (!cardType) {
     return "Enter a supported card number first.";
@@ -72,7 +87,7 @@ export const validateCvv = (cvv, cardType) => {
 
   const requiredLength = getCvvLength(cardType);
 
-  if (!new RegExp(`^\\d{${requiredLength}}$`).test(cvv)) {
+  if (!new RegExp(`^\\d{${requiredLength}}$`).test(value)) {
     return `CVV must contain ${requiredLength} digits.`;
   }
 
@@ -80,15 +95,22 @@ export const validateCvv = (cvv, cardType) => {
 };
 
 export const validateAmount = (amount) => {
-  if (!amount) return "Amount is required.";
+  const raw =
+    amount === null || amount === undefined ? "" : String(amount).trim();
 
-  const value = Number(amount);
+  if (!raw) return "Amount is required.";
 
-  if (!Number.isFinite(value) || value <= 0) {
+  const value = Number(raw);
+
+  if (!Number.isFinite(value)) {
+    return "Enter a valid amount.";
+  }
+
+  if (value <= 0) {
     return "Enter an amount greater than zero.";
   }
 
-  if (!/^\d+(\.\d{1,2})?$/.test(amount)) {
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
     return "Enter a valid amount (maximum 2 decimal places).";
   }
 
@@ -97,4 +119,16 @@ export const validateAmount = (amount) => {
   }
 
   return "";
+};
+
+export const validatePaymentForm = (formData = {}) => {
+  const cardType = detectCardType(formData.cardNumber);
+
+  return {
+    cardName: validateName(formData.cardName),
+    cardNumber: validateCardNumber(formData.cardNumber),
+    expiry: validateExpiry(formData.expiry),
+    cvv: validateCvv(formData.cvv, cardType),
+    amount: validateAmount(formData.amount),
+  };
 };
