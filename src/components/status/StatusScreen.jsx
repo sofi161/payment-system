@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
-import { formatAmount, formatTimestamp } from "../../utils/formatters";
+import {
+  formatAmount,
+  formatFullTimestamp,
+  STATUS_STYLES,
+} from "../../utils/formatters";
 
 export default function StatusScreen({
   status,
@@ -31,27 +35,25 @@ export default function StatusScreen({
       <div
         role="status"
         aria-live="polite"
-        className="w-full max-w-xl mx-auto mb-6 bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-blue-100"
+        className="w-full mb-4 bg-white rounded-lg border border-slate-200 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
-            className="h-10 w-10 shrink-0 rounded-full border-4 border-blue-100 border-t-blue-600 animate-spin"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-slate-200 border-t-slate-900 animate-spin"
           />
-          <div className="min-w-0">
-            <h2 className="text-base font-bold text-gray-900">
-              Processing your payment...
-            </h2>
-            <p className="text-sm text-gray-600 mt-0.5">
-              Waiting for gateway confirmation. Please do not close or refresh
-              this page.
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Processing payment
+              </h2>
+              <span className="text-xs font-medium text-slate-500">
+                Attempt {attemptCount} of {maxAttempts}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 mt-1">
+              Waiting for gateway confirmation. Please keep this page open.
             </p>
-            {transactionId && (
-              <p className="text-xs text-gray-500 mt-1 truncate">
-                Transaction ID: {transactionId} (Attempt {attemptCount} of{" "}
-                {maxAttempts})
-              </p>
-            )}
           </div>
         </div>
       </div>
@@ -59,66 +61,82 @@ export default function StatusScreen({
   }
 
   if (status === "success") {
+    const style = STATUS_STYLES.success;
+
     return (
       <section
         role="status"
         aria-live="polite"
-        className="w-full max-w-xl mx-auto bg-white rounded-xl p-6 sm:p-8 shadow-sm text-center"
+        className="w-full bg-white rounded-lg border border-slate-200 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
       >
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600"
-        >
-          <svg
-            className="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700"
+            >
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-base font-semibold text-slate-900 outline-none"
+              >
+                Payment successful
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Transaction approved by the gateway.
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium shrink-0 ${style.badgeClass}`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M5 13l4 4L19 7"
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${style.dotClass}`}
             />
-          </svg>
+            {style.label}
+          </span>
         </div>
 
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-2xl font-bold text-gray-900 outline-none"
-        >
-          Payment Successful
-        </h2>
-
-        <p className="text-sm text-gray-600 mt-2">
-          Your payment has been approved and processed.
-        </p>
-
-        <dl className="mt-6 rounded-lg bg-gray-50 p-4 text-left text-sm space-y-3">
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Transaction ID</dt>
-            <dd className="font-mono text-gray-900 break-all text-right">
-              {transactionId}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Amount</dt>
-            <dd className="font-semibold text-gray-900">
+        <dl className="divide-y divide-slate-100 text-sm my-4">
+          <div className="py-2.5 flex justify-between gap-4">
+            <dt className="shrink-0 text-slate-500">Amount</dt>
+            <dd className="min-w-0 font-semibold text-slate-900 text-right">
               {formatAmount(amount, currency)}
             </dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Attempt</dt>
-            <dd className="text-gray-900">
+          <div className="py-2.5 flex justify-between gap-4">
+            <dt className="shrink-0 text-slate-500">Transaction ID</dt>
+            <dd className="min-w-0 font-mono text-xs text-slate-800 break-all text-right">
+              {transactionId}
+            </dd>
+          </div>
+          <div className="py-2.5 flex justify-between gap-4">
+            <dt className="shrink-0 text-slate-500">Attempt</dt>
+            <dd className="min-w-0 text-slate-800 text-right">
               Attempt {attemptCount} of {maxAttempts}
             </dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Timestamp</dt>
-            <dd className="text-gray-900 text-right">
-              {formatTimestamp(timestamp)}
+          <div className="py-2.5 flex justify-between gap-4">
+            <dt className="shrink-0 text-slate-500">Timestamp</dt>
+            <dd className="min-w-0 text-slate-800 text-right">
+              {formatFullTimestamp(timestamp)}
             </dd>
           </div>
         </dl>
@@ -126,113 +144,136 @@ export default function StatusScreen({
         <button
           type="button"
           onClick={onReset}
-          className="mt-6 w-full h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+          className="w-full h-10 rounded-md text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
         >
-          Make Another Payment
+          Make another payment
         </button>
       </section>
     );
   }
 
   const isTimeout = status === "timeout";
+  const style = isTimeout ? STATUS_STYLES.timeout : STATUS_STYLES.failed;
 
   return (
     <section
       role="alert"
-      className="w-full max-w-xl mx-auto bg-white rounded-xl p-6 sm:p-8 shadow-sm text-center"
+      className="w-full bg-white rounded-lg border border-slate-200 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
     >
-      <div
-        aria-hidden="true"
-        className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${
-          isTimeout ? "bg-amber-100 text-amber-600" : "bg-red-100 text-red-600"
-        }`}
-      >
-        {isTimeout ? (
-          <svg
-            className="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
+      <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+        <div className="flex items-center gap-3">
+          <div
+            aria-hidden="true"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
+              isTimeout
+                ? "bg-amber-50 border-amber-200 text-amber-700"
+                : "bg-rose-50 border-rose-200 text-rose-700"
+            }`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        ) : (
-          <svg
-            className="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        )}
+            {isTimeout ? (
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            ) : (
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            )}
+          </div>
+          <div>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-base font-semibold text-slate-900 outline-none"
+            >
+              {isTimeout ? "Gateway request timed out" : "Payment failed"}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Attempt {attemptCount} of {maxAttempts}
+            </p>
+          </div>
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium shrink-0 ${style.badgeClass}`}
+        >
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${style.dotClass}`}
+          />
+          {style.label}
+        </span>
       </div>
 
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-2xl font-bold text-gray-900 outline-none"
-      >
-        {isTimeout ? "Request Timed Out" : "Payment Failed"}
-      </h2>
-
-      <p
-        className={`text-sm mt-2 ${
-          isTimeout ? "text-gray-600" : "text-red-600 font-medium"
+      <div
+        className={`mt-4 rounded-md border px-3.5 py-2.5 text-xs ${
+          isTimeout
+            ? "bg-amber-50/70 border-amber-200 text-amber-900"
+            : "bg-rose-50/70 border-rose-200 text-rose-800"
         }`}
       >
         {errorMessage ||
           (isTimeout
             ? "The payment gateway did not respond within the expected time. We cannot confirm whether the payment was completed."
             : "Your payment could not be processed.")}
-      </p>
+      </div>
 
-      <dl className="mt-6 rounded-lg bg-gray-50 p-4 text-left text-sm space-y-3">
-        <div className="flex justify-between gap-4">
-          <dt className="text-gray-500">Transaction ID</dt>
-          <dd className="font-mono text-gray-900 break-all text-right">
+      <dl className="divide-y divide-slate-100 text-sm my-4">
+        <div className="py-2.5 flex justify-between gap-4">
+          <dt className="shrink-0 text-slate-500">Transaction ID</dt>
+          <dd className="min-w-0 font-mono text-xs text-slate-800 break-all text-right">
             {transactionId}
           </dd>
         </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-gray-500">Attempts</dt>
-          <dd className="text-gray-900">
+        <div className="py-2.5 flex justify-between gap-4">
+          <dt className="shrink-0 text-slate-500">Attempts</dt>
+          <dd className="min-w-0 text-slate-800 text-right">
             Attempt {attemptCount} of {maxAttempts}
           </dd>
         </div>
       </dl>
 
       {!canRetry && (
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-slate-500 mb-3">
           Maximum retry attempts reached for this transaction.
         </p>
       )}
 
-      <div className="mt-6 flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-2.5">
         <button
           type="button"
           onClick={onRetry}
           disabled={!canRetry}
-          className="flex-1 h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition-colors"
+          className="flex-1 h-10 rounded-md text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
         >
-          Retry Payment
+          Retry payment
         </button>
         <button
           type="button"
           onClick={onReset}
-          className="flex-1 h-12 rounded-lg font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 transition-colors"
+          className="flex-1 h-10 rounded-md text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
         >
-          Start New Payment
+          Start new payment
         </button>
       </div>
     </section>

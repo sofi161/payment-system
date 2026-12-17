@@ -1,4 +1,3 @@
-
 export default function CardPreview({
   cardName,
   cardNumber,
@@ -6,52 +5,43 @@ export default function CardPreview({
   cardType,
 }) {
   return (
-    <div className="w-full max-w-md mx-auto mb-8">
-      <div className="relative overflow-hidden rounded-2xl p-6
-        h-52 sm:h-56
-        bg-gradient-to-br from-slate-800 via-slate-900 to-black
-        text-white shadow-xl">
+    <div className="w-full max-w-sm mx-auto mb-5">
+      <div className="rounded-lg bg-slate-900 border border-slate-800 p-4 sm:p-5 h-40 sm:h-44 flex flex-col justify-between text-white">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-block w-7 h-5 rounded-sm border border-slate-600 bg-slate-800"
+            />
+            <span className="text-[11px] font-medium tracking-wider uppercase text-slate-400">
+              Virtual Card
+            </span>
+          </div>
 
-        {/* Decorative circles */}
-        <div className="absolute -right-12 -top-12
-          w-48 h-48 rounded-full bg-white/5" />
-
-        <div className="absolute -right-4 -bottom-20
-          w-48 h-48 rounded-full bg-white/5" />
-
-        <div className="relative z-10 flex justify-between">
-          <span className="text-sm text-gray-300">
-            MOCK BANK
-          </span>
-
-          <span className="font-bold text-sm">
+          <span className="text-xs font-semibold tracking-wider uppercase text-slate-200">
             {cardType || "CARD"}
           </span>
         </div>
 
-        <div className="relative z-10 mt-8">
-          <p className="text-xl sm:text-2xl tracking-widest font-medium">
-            {cardNumber || "•••• •••• •••• ••••"}
-          </p>
-        </div>
+        <p className="font-mono text-base sm:text-lg tracking-wider text-slate-50 truncate">
+          {cardNumber || "•••• •••• •••• ••••"}
+        </p>
 
-        <div className="relative z-10 flex justify-between items-end mt-7">
+        <div className="flex items-end justify-between gap-4 pt-1 border-t border-slate-800/80">
           <div className="min-w-0">
-            <p className="text-[10px] text-gray-400 uppercase mb-1">
+            <p className="text-[10px] uppercase tracking-wider text-slate-400">
               Cardholder
             </p>
-
-            <p className="text-sm uppercase tracking-wider truncate">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-100 truncate mt-0.5">
               {cardName || "YOUR NAME"}
             </p>
           </div>
 
-          <div>
-            <p className="text-[10px] text-gray-400 uppercase mb-1">
+          <div className="shrink-0 text-right">
+            <p className="text-[10px] uppercase tracking-wider text-slate-400">
               Expires
             </p>
-
-            <p className="text-sm">
+            <p className="font-mono text-xs font-medium text-slate-100 mt-0.5">
               {expiry || "MM/YY"}
             </p>
           </div>

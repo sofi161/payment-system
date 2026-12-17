@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import CardPreview from "./CardPreview";
@@ -153,29 +152,43 @@ export default function PaymentForm({
   };
 
   const inputClass = (field) => `
-    w-full h-12 px-3 rounded-lg border outline-none
-    transition-colors
+    w-full min-w-0 h-10 px-3 text-sm text-slate-900 placeholder:text-slate-400
+    rounded-md border bg-white outline-none transition-colors
+    disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed
     ${
       errors[field]
-        ? "border-red-500 focus:ring-2 focus:ring-red-100"
-        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        ? "border-rose-500 focus:ring-2 focus:ring-rose-500/15"
+        : "border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
     }
   `;
 
-  const renderError = (field) => (
+  const renderError = (field) =>
     errors[field] && (
       <p
         id={`${field}-error`}
-        className="text-xs text-red-500 mt-1"
+        className="text-xs text-rose-600 mt-1"
         role="alert"
       >
         {errors[field]}
       </p>
-    )
-  );
+    );
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-white rounded-xl p-5 sm:p-7 shadow-sm">
+    <section
+      aria-labelledby="payment-form-heading"
+      className="w-full bg-white rounded-lg border border-slate-200 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+    >
+      <div className="mb-5 pb-4 border-b border-slate-100">
+        <h2
+          id="payment-form-heading"
+          className="text-base font-semibold text-slate-900"
+        >
+          Payment details
+        </h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          All card inputs are validated client-side before submission.
+        </p>
+      </div>
 
       <CardPreview
         cardName={formData.cardName}
@@ -184,16 +197,12 @@ export default function PaymentForm({
         cardType={cardType}
       />
 
-      <form onSubmit={handleSubmit} noValidate>
-
-        <h2 className="text-xl font-bold text-gray-900 mb-6">
-          Card Details
-        </h2>
-
-        {/* Cardholder Name */}
-        <div className="mb-5">
-          <label htmlFor="cardName"
-            className="block text-sm font-semibold mb-2">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div>
+          <label
+            htmlFor="cardName"
+            className="block text-xs font-medium text-slate-700 mb-1.5"
+          >
             Name on card
           </label>
 
@@ -202,28 +211,30 @@ export default function PaymentForm({
             name="cardName"
             type="text"
             autoComplete="cc-name"
-            placeholder="Enter cardholder name"
+            placeholder="Jane Doe"
             value={formData.cardName}
             onChange={handleChange}
             onBlur={handleBlur}
+            disabled={isProcessing}
             className={inputClass("cardName")}
             aria-invalid={!!errors.cardName}
-            aria-describedby="cardName-error"
+            aria-describedby={errors.cardName ? "cardName-error" : undefined}
           />
 
           {renderError("cardName")}
         </div>
 
-        {/* Card Number */}
-        <div className="mb-5">
-          <div className="flex justify-between items-center mb-2">
-            <label htmlFor="cardNumber"
-              className="text-sm font-semibold">
+        <div>
+          <div className="flex justify-between items-center mb-1.5">
+            <label
+              htmlFor="cardNumber"
+              className="text-xs font-medium text-slate-700"
+            >
               Card number
             </label>
 
             {cardType && (
-              <span className="text-xs font-bold text-blue-600">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                 {cardType}
               </span>
             )}
@@ -239,21 +250,22 @@ export default function PaymentForm({
             value={formData.cardNumber}
             onChange={handleChange}
             onBlur={handleBlur}
+            disabled={isProcessing}
             maxLength={23}
-            className={inputClass("cardNumber")}
+            className={`${inputClass("cardNumber")} font-mono`}
             aria-invalid={!!errors.cardNumber}
-            aria-describedby="cardNumber-error"
+            aria-describedby={errors.cardNumber ? "cardNumber-error" : undefined}
           />
 
           {renderError("cardNumber")}
         </div>
 
-        {/* Expiry + CVV */}
-        <div className="grid grid-cols-2 gap-4 mb-5">
-
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="expiry"
-              className="block text-sm font-semibold mb-2">
+            <label
+              htmlFor="expiry"
+              className="block text-xs font-medium text-slate-700 mb-1.5"
+            >
               Expiry date
             </label>
 
@@ -268,17 +280,20 @@ export default function PaymentForm({
               value={formData.expiry}
               onChange={handleChange}
               onBlur={handleBlur}
-              className={inputClass("expiry")}
+              disabled={isProcessing}
+              className={`${inputClass("expiry")} font-mono`}
               aria-invalid={!!errors.expiry}
-              aria-describedby="expiry-error"
+              aria-describedby={errors.expiry ? "expiry-error" : undefined}
             />
 
             {renderError("expiry")}
           </div>
 
           <div>
-            <label htmlFor="cvv"
-              className="block text-sm font-semibold mb-2">
+            <label
+              htmlFor="cvv"
+              className="block text-xs font-medium text-slate-700 mb-1.5"
+            >
               Security code (CVV)
             </label>
 
@@ -293,19 +308,21 @@ export default function PaymentForm({
               value={formData.cvv}
               onChange={handleChange}
               onBlur={handleBlur}
-              className={inputClass("cvv")}
+              disabled={isProcessing}
+              className={`${inputClass("cvv")} font-mono`}
               aria-invalid={!!errors.cvv}
-              aria-describedby="cvv-error"
+              aria-describedby={errors.cvv ? "cvv-error" : undefined}
             />
 
             {renderError("cvv")}
           </div>
         </div>
 
-        {/* Amount */}
-        <div className="mb-6">
-          <label htmlFor="amount"
-            className="block text-sm font-semibold mb-2">
+        <div>
+          <label
+            htmlFor="amount"
+            className="block text-xs font-medium text-slate-700 mb-1.5"
+          >
             Payment amount
           </label>
 
@@ -314,7 +331,8 @@ export default function PaymentForm({
               name="currency"
               value={formData.currency}
               onChange={handleChange}
-              className="h-12 border border-gray-300 rounded-lg px-3 bg-white"
+              disabled={isProcessing}
+              className="h-10 shrink-0 text-sm text-slate-900 border border-slate-300 rounded-md px-2.5 bg-white outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
               aria-label="Select currency"
             >
               <option value="INR">INR ₹</option>
@@ -326,36 +344,36 @@ export default function PaymentForm({
               name="amount"
               type="text"
               inputMode="decimal"
-              placeholder="Enter amount"
+              placeholder="0.00"
               value={formData.amount}
               onChange={handleChange}
               onBlur={handleBlur}
+              disabled={isProcessing}
               className={inputClass("amount")}
               aria-invalid={!!errors.amount}
-              aria-describedby="amount-error"
+              aria-describedby={errors.amount ? "amount-error" : undefined}
             />
           </div>
 
           {renderError("amount")}
         </div>
 
-        {/* Pay Button */}
         <button
           type="submit"
           disabled={!isFormValid || isProcessing}
           className="
-            w-full h-12 rounded-lg font-semibold text-white
-            transition-all
-            disabled:bg-gray-300 disabled:cursor-not-allowed
-            bg-blue-600 hover:bg-blue-700
+            w-full h-11 mt-2 rounded-md text-sm font-medium text-white
+            transition-colors cursor-pointer
+            bg-slate-900 hover:bg-slate-800
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2
+            disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed
           "
         >
           {isProcessing
-            ? "Processing..."
+            ? "Processing payment..."
             : `Pay ${formData.currency === "INR" ? "₹" : "$"}${formData.amount || "0.00"}`}
         </button>
-
       </form>
-    </div>
+    </section>
   );
 }
