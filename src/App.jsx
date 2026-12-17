@@ -1,54 +1,57 @@
-
-import { useDispatch, useSelector } from "react-redux";
-
-import {
-  resetPayment,
-  startPayment,
-} from "./features/payment/paymentSlice";
+import { useState } from "react";
 
 import PaymentForm from "./components/payments/PaymentForm";
+import StatusScreen from "./components/status/StatusScreen";
+import { usePayment } from "./hooks/usePayment";
 
-export default function ReduxTest() {
-  const dispatch = useDispatch();
+export default function App() {
+  const [formResetKey, setFormResetKey] = useState(0);
 
-  const { status, attemptCount } = useSelector(
-    (state) => state.payment
-  );
+  const {
+    status,
+    transactionId,
+    attemptCount,
+    maxAttempts,
+    canRetry,
+    errorMessage,
+    currentTransaction,
+    isProcessing,
+    initiatePayment,
+    retryPayment,
+    reset,
+  } = usePayment();
 
-  const handlePayment = (paymentData) => {
-    const transactionId = crypto.randomUUID();
+  const isResultScreen =
+    status === "success" || status === "failed" || status === "timeout";
 
-    dispatch(
-      startPayment({
-        transactionId,
-        paymentData,
-      })
-    );
+  const handleReset = () => {
+    reset();
+    setFormResetKey((prev) => prev + 1);
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-
-      <div className="max-w-xl mx-auto mb-6 bg-white p-4 rounded-lg">
-        <h2 className="text-lg font-bold">
-          Payment Status: {status}
-        </h2>
-
-        <p>Attempts: {attemptCount}</p>
-
-        <button
-          onClick={() => dispatch(resetPayment())}
-          className="mt-3 px-4 py-2 bg-gray-800 text-white rounded"
-        >
-          Reset Payment
-        </button>
-      </div>
-
-      <PaymentForm
-        onPay={handlePayment}
-        isProcessing={status === "processing"}
+    <main className="min-h-screen bg-gray-100 p-6">
+      <StatusScreen
+        status={status}
+        transactionId={transactionId}
+        amount={currentTransaction?.amount}
+        currency={currentTransaction?.currency}
+        timestamp={currentTransaction?.timestamp}
+        errorMessage={errorMessage}
+        attemptCount={attemptCount}
+        maxAttempts={maxAttempts}
+        canRetry={canRetry}
+        onRetry={retryPayment}
+        onReset={handleReset}
       />
 
-    </div>
+      <div className={isResultScreen ? "hidden" : ""}>
+        <PaymentForm
+          key={formResetKey}
+          onPay={initiatePayment}
+          isProcessing={isProcessing}
+        />
+      </div>
+    </main>
   );
 }
