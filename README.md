@@ -4,7 +4,7 @@ A client-side payment gateway checkout application built with React, Vite, Redux
 
 ## Live Demo
 
-Deployment URL: `https://your-deployment-url.vercel.app` _(replace after deploying to Vercel)_
+Deployment URL: `(https://payment-system-beryl.vercel.app/)` 
 
 ## Features
 
