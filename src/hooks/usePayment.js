@@ -61,7 +61,7 @@ export function usePayment() {
   }, []);
 
   const executeAttempt = useCallback(
-    async (paymentData, transactionId, isRetry) => {
+    async (paymentData, transactionId, attemptNumber, isRetry) => {
       if (inFlightRef.current) return;
 
       inFlightRef.current = true;
@@ -72,13 +72,16 @@ export function usePayment() {
       abortControllerRef.current = controller;
       let timedOut = false;
 
-      dispatch(startPayment({ transactionId, paymentData }));
+      dispatch(startPayment({ transactionId }));
 
       if (isRetry) {
         dispatch(
           updateTransaction({
             id: transactionId,
+            amount: paymentData.amount,
+            currency: paymentData.currency,
             status: "processing",
+            attemptCount: attemptNumber,
             errorMessage: null,
             timestamp: new Date().toISOString(),
           })
@@ -90,6 +93,8 @@ export function usePayment() {
             amount: paymentData.amount,
             currency: paymentData.currency,
             status: "processing",
+            attemptCount: attemptNumber,
+            errorMessage: null,
             timestamp: new Date().toISOString(),
           })
         );
@@ -119,6 +124,8 @@ export function usePayment() {
             status: "success",
             amount: result.amount ?? paymentData.amount,
             currency: result.currency ?? paymentData.currency,
+            attemptCount: attemptNumber,
+            errorMessage: null,
             timestamp: result.timestamp,
           })
         );
@@ -137,7 +144,10 @@ export function usePayment() {
           dispatch(
             updateTransaction({
               id: transactionId,
+              amount: paymentData.amount,
+              currency: paymentData.currency,
               status: "timeout",
+              attemptCount: attemptNumber,
               errorMessage: timeoutMessage,
               timestamp: new Date().toISOString(),
             })
@@ -155,7 +165,10 @@ export function usePayment() {
         dispatch(
           updateTransaction({
             id: transactionId,
+            amount: paymentData.amount,
+            currency: paymentData.currency,
             status: "failed",
+            attemptCount: attemptNumber,
             errorMessage: friendlyMessage,
             timestamp: new Date().toISOString(),
           })
@@ -172,22 +185,32 @@ export function usePayment() {
 
       const transactionId = crypto.randomUUID();
       lastPayloadRef.current = paymentData;
-      executeAttempt(paymentData, transactionId, false);
+      executeAttempt(paymentData, transactionId, 1, false);
     },
     [executeAttempt, status]
   );
+
+  const canRetry =
+    (status === "failed" || status === "timeout") &&
+    attemptCount < MAX_PAYMENT_ATTEMPTS;
 
   const retryPayment = useCallback(() => {
     if (inFlightRef.current || status === "processing") return;
     if (
       !lastPayloadRef.current ||
       !currentTransactionId ||
+      (status !== "failed" && status !== "timeout") ||
       attemptCount >= MAX_PAYMENT_ATTEMPTS
     ) {
       return;
     }
 
-    executeAttempt(lastPayloadRef.current, currentTransactionId, true);
+    executeAttempt(
+      lastPayloadRef.current,
+      currentTransactionId,
+      attemptCount + 1,
+      true
+    );
   }, [attemptCount, currentTransactionId, executeAttempt, status]);
 
   const reset = useCallback(() => {
@@ -216,7 +239,7 @@ export function usePayment() {
     transactionId: currentTransactionId,
     attemptCount,
     maxAttempts: MAX_PAYMENT_ATTEMPTS,
-    canRetry: attemptCount < MAX_PAYMENT_ATTEMPTS,
+    canRetry,
     errorMessage,
     currentTransaction,
     isProcessing: status === "processing",

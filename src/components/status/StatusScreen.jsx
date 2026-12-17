@@ -1,18 +1,5 @@
 import { useEffect, useRef } from "react";
-
-function formatAmount(amount, currency) {
-  if (amount === undefined || amount === null) return "";
-  const symbol = currency === "INR" ? "₹" : "$";
-  const formatted = Number(amount).toFixed(2);
-  return `${symbol}${formatted} (${currency})`;
-}
-
-function formatTimestamp(timestamp) {
-  if (!timestamp) return "";
-  const date = new Date(timestamp);
-  if (Number.isNaN(date.getTime())) return String(timestamp);
-  return date.toLocaleString();
-}
+import { formatAmount, formatTimestamp } from "../../utils/formatters";
 
 export default function StatusScreen({
   status,
@@ -123,6 +110,12 @@ export default function StatusScreen({
             </dd>
           </div>
           <div className="flex justify-between gap-4">
+            <dt className="text-gray-500">Attempt</dt>
+            <dd className="text-gray-900">
+              Attempt {attemptCount} of {maxAttempts}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Timestamp</dt>
             <dd className="text-gray-900 text-right">
               {formatTimestamp(timestamp)}
@@ -141,16 +134,20 @@ export default function StatusScreen({
     );
   }
 
-  if (status === "timeout") {
-    return (
-      <section
-        role="alert"
-        className="w-full max-w-xl mx-auto bg-white rounded-xl p-6 sm:p-8 shadow-sm text-center"
+  const isTimeout = status === "timeout";
+
+  return (
+    <section
+      role="alert"
+      className="w-full max-w-xl mx-auto bg-white rounded-xl p-6 sm:p-8 shadow-sm text-center"
+    >
+      <div
+        aria-hidden="true"
+        className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${
+          isTimeout ? "bg-amber-100 text-amber-600" : "bg-red-100 text-red-600"
+        }`}
       >
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600"
-        >
+        {isTimeout ? (
           <svg
             className="h-8 w-8"
             fill="none"
@@ -164,80 +161,21 @@ export default function StatusScreen({
               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
-        </div>
-
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-2xl font-bold text-gray-900 outline-none"
-        >
-          Request Timed Out
-        </h2>
-
-        <p className="text-sm text-gray-600 mt-2">
-          {errorMessage ||
-            "The payment gateway did not respond within the expected time. We cannot confirm whether the payment was completed."}
-        </p>
-
-        <dl className="mt-6 rounded-lg bg-gray-50 p-4 text-left text-sm space-y-3">
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Transaction ID</dt>
-            <dd className="font-mono text-gray-900 break-all text-right">
-              {transactionId}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Attempts</dt>
-            <dd className="text-gray-900">
-              Attempt {attemptCount} of {maxAttempts}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="mt-6 flex flex-col sm:flex-row gap-3">
-          {canRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="flex-1 h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
-            >
-              Retry Payment
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onReset}
-            className="flex-1 h-12 rounded-lg font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 transition-colors"
+        ) : (
+          <svg
+            className="h-8 w-8"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.5}
           >
-            Start New Payment
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section
-      role="alert"
-      className="w-full max-w-xl mx-auto bg-white rounded-xl p-6 sm:p-8 shadow-sm text-center"
-    >
-      <div
-        aria-hidden="true"
-        className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600"
-      >
-        <svg
-          className="h-8 w-8"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2.5}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        )}
       </div>
 
       <h2
@@ -245,11 +183,18 @@ export default function StatusScreen({
         tabIndex={-1}
         className="text-2xl font-bold text-gray-900 outline-none"
       >
-        Payment Failed
+        {isTimeout ? "Request Timed Out" : "Payment Failed"}
       </h2>
 
-      <p className="text-sm text-red-600 mt-2 font-medium">
-        {errorMessage || "Your payment could not be processed."}
+      <p
+        className={`text-sm mt-2 ${
+          isTimeout ? "text-gray-600" : "text-red-600 font-medium"
+        }`}
+      >
+        {errorMessage ||
+          (isTimeout
+            ? "The payment gateway did not respond within the expected time. We cannot confirm whether the payment was completed."
+            : "Your payment could not be processed.")}
       </p>
 
       <dl className="mt-6 rounded-lg bg-gray-50 p-4 text-left text-sm space-y-3">
@@ -274,15 +219,14 @@ export default function StatusScreen({
       )}
 
       <div className="mt-6 flex flex-col sm:flex-row gap-3">
-        {canRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="flex-1 h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
-          >
-            Retry Payment
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onRetry}
+          disabled={!canRetry}
+          className="flex-1 h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition-colors"
+        >
+          Retry Payment
+        </button>
         <button
           type="button"
           onClick={onReset}

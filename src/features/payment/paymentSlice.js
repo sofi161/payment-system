@@ -27,7 +27,13 @@ const paymentSlice = createSlice({
 
         // for history entry
         addTransaction: (state, action) => {
-            state.transactions.unshift(action.payload);
+            const exists = state.transactions.some(
+                (transaction) => transaction.id === action.payload.id
+            );
+
+            if (!exists) {
+                state.transactions.unshift(action.payload);
+            }
         },
 
         // updates instead of creating duplicates :) 

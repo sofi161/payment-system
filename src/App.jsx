@@ -1,11 +1,20 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import PaymentForm from "./components/payments/PaymentForm";
 import StatusScreen from "./components/status/StatusScreen";
+import TransactionDetails from "./components/transaction/TransactionDetails";
+import TransactionHistory from "./components/transaction/TransactionHistory";
+import { setSelectedTransaction } from "./features/payment/paymentSlice";
 import { usePayment } from "./hooks/usePayment";
 
 export default function App() {
+  const dispatch = useDispatch();
   const [formResetKey, setFormResetKey] = useState(0);
+
+  const { transactions, selectedTransactionId } = useSelector(
+    (state) => state.payment
+  );
 
   const {
     status,
@@ -23,6 +32,9 @@ export default function App() {
 
   const isResultScreen =
     status === "success" || status === "failed" || status === "timeout";
+
+  const selectedTransaction =
+    transactions.find((tx) => tx.id === selectedTransactionId) ?? null;
 
   const handleReset = () => {
     reset();
@@ -52,6 +64,17 @@ export default function App() {
           isProcessing={isProcessing}
         />
       </div>
+
+      <TransactionHistory
+        transactions={transactions}
+        selectedTransactionId={selectedTransactionId}
+        onSelectTransaction={(id) => dispatch(setSelectedTransaction(id))}
+      />
+
+      <TransactionDetails
+        transaction={selectedTransaction}
+        onClose={() => dispatch(setSelectedTransaction(null))}
+      />
     </main>
   );
 }
